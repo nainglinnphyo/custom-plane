@@ -23,10 +23,12 @@ Design for PRs 2–6 modules. Nothing is migrated yet. Existing-model facts come
 
 ## 3. Module 3: RBAC policy layer
 
-| Model              | Fields                                                                                                                                        | Notes                                          |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `PolicyRule`       | `workspace` FK, `name`, `action` (e.g. `issue.delete`), `resource_type`, `effect` (**deny only**), `conditions` JSON, `priority`, `is_active` | restrict-only per D3                           |
-| `PolicyAssignment` | `rule` FK, `subject_type` (user/department/team/role), `subject_id` UUID, `scope_type` (workspace/project), `scope_id`                        | unique (rule, subject_type, subject_id, scope) |
+| Model              | Fields                                                                                                                                                  | Notes                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `PolicyRule`       | `workspace` FK, `name`, `action` (e.g. `custom.department.view`), `resource_type`, `effect` (**deny only**), `conditions` JSON, `priority`, `is_active` | restrict-only per D3                                                                                   |
+| `PolicyAssignment` | `rule` FK, `subject_type` (user/department/team/role), `subject_id` CharField(64), `scope_type` (workspace/project), `scope_id` UUID null               | unique per scope type (partial, `deleted_at` null); check enforces `scope_id` null iff workspace scope |
+
+**Implemented in PR 4** (app `custom_rbac`; tables `custom_rbac_policy_rules`, `custom_rbac_policy_assignments`; migration `0001_initial`). Differences from the first design: `subject_id` is a `CharField(64)` so it can hold both UUIDs (user/department/team) and workspace role values `20`/`15`/`5`; `effect` has a DB check constraint restricting it to `"deny"`; rule names are unique per workspace case-insensitively (service-level, partial on non-deleted rows); `PolicyAssignment.rule` uses `CASCADE` and deleting a rule explicitly removes its assignments; no cache tables or invalidation tasks exist (caching deferred, see 06 §3). Index `custom_policy_asgn_subject_idx` on `(rule, subject_type, subject_id)` supports subject lookups.
 
 ## 4. Module 4: Milestones
 
