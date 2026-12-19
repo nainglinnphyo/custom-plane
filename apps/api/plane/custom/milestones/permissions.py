@@ -4,6 +4,7 @@
 
 from rest_framework.permissions import SAFE_METHODS, BasePermission
 
+from plane.custom.core.permissions import policy_permits
 from plane.db.models import ProjectMember
 from plane.db.models.project import ROLE
 
@@ -14,6 +15,7 @@ class MilestonePermission(BasePermission):
     * read:  any active project member; guests only when the project lets guests see all features
     * write: active project ADMIN or MEMBER
     The workspace/project come from the URL; non-members get 403 for every verb.
+    A custom deny rule (``view.policy_resource``) may additionally deny the request.
     """
 
     def has_permission(self, request, view):
@@ -35,5 +37,12 @@ class MilestonePermission(BasePermission):
 
         request.milestone_role = member.role
         if request.method in SAFE_METHODS:
-            return member.role != ROLE.GUEST.value or member.project.guest_view_all_features
-        return member.role in (ROLE.ADMIN.value, ROLE.MEMBER.value)
+            allowed = member.role != ROLE.GUEST.value or member.project.guest_view_all_features
+        else:
+            allowed = member.role in (ROLE.ADMIN.value, ROLE.MEMBER.value)
+        if not allowed:
+            return False
+        resource = getattr(view, "policy_resource", None)
+        if resource and not policy_permits(request, resource, member.workspace_id, view.project_id):
+            return False
+        return True

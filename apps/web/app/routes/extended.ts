@@ -17,6 +17,10 @@ export const extendedRoutes: RouteConfigEntry[] = [
         layout("./(all)/[workspaceSlug]/(projects)/organization/layout.tsx", [
           route(":workspaceSlug/organization", "./(all)/[workspaceSlug]/(projects)/organization/page.tsx"),
         ]),
+        // Custom RBAC (restrict-only policy layer)
+        layout("./(all)/[workspaceSlug]/(projects)/access-control/layout.tsx", [
+          route(":workspaceSlug/access-control", "./(all)/[workspaceSlug]/(projects)/access-control/page.tsx"),
+        ]),
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/layout.tsx", [
           // Milestones
           layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/milestones/layout.tsx", [

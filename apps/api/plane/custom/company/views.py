@@ -43,6 +43,8 @@ def _department_queryset(workspace_slug):
 
 
 class DepartmentListEndpoint(_WorkspaceScopedEndpoint):
+    policy_resource = "department"
+
     def get(self, request, slug):
         return Response(DepartmentSerializer(_department_queryset(slug), many=True).data)
 
@@ -61,6 +63,8 @@ class DepartmentListEndpoint(_WorkspaceScopedEndpoint):
 
 
 class DepartmentDetailEndpoint(_WorkspaceScopedEndpoint):
+    policy_resource = "department"
+
     def get(self, request, slug, pk):
         department = _department_queryset(slug).filter(pk=pk).first()
         if department is None:
@@ -96,6 +100,8 @@ class DepartmentDetailEndpoint(_WorkspaceScopedEndpoint):
 
 
 class DepartmentMemberEndpoint(_WorkspaceScopedEndpoint):
+    policy_resource = "department"
+
     def _department(self, slug, pk):
         return Department.objects.filter(pk=pk, workspace__slug=slug).select_related("workspace").first()
 

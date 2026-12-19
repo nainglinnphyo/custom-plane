@@ -217,3 +217,18 @@ deployments/kubernetes/custom/
 **Supersedes** the Company part of D2 (Option a: "Company as a grouping alongside workspaces"). Department remains a workspace-scoped entity (D2 option b). There is no cross-workspace roll-up; reporting (module 7) is per workspace.
 
 **Implementation**: models, API (`company/`, `company/workspaces/`), UI section, five i18n keys and the related tests were removed before PR 3 merged, and the app's unmerged `0001_initial` migration was regenerated without them (no `0002` needed). The page now simply shows the workspace's departments and teams and is called **Organization** in the UI (`/:workspaceSlug/organization`, namespace `organization`); the backend app label `custom_company` is unchanged.
+
+---
+
+## D10 — RBAC implementation details (PR 4, 2026-12-19)
+
+**Decision (product owner):** restrict-only RBAC (D3) is sufficient — confirmed while planning PR 4 (R2 resolved).
+
+**Implementation choices made in PR 4** (details in `06-RBAC-PERMISSION-DESIGN.md`):
+
+- **No Redis cache in this phase.** The original design proposed a per-user denied-set cache with a Celery invalidation task. PR 4 deliberately defers it: every hooked custom permission runs a single indexed `PolicyRule.exists()` fast-path query and only loads subjects/assignments when a matching rule exists. The public API and the deny-only semantics are unchanged, so a cache can be added later without migration or client changes.
+- **Wiring uses explicit custom permission classes, not a decorator on core views.** `WorkspaceDirectoryPermission` and `MilestonePermission` call `policy_permits()` after the core role check; department/team/milestone views declare `policy_resource`. Core views are not touched.
+- **Closed action enum** `custom.<resource>.<verb>` in `plane/custom/rbac/actions.py`. The initial version of 06 used examples such as `custom.milestone.edit`; the implemented enum maps reads to `view` and writes to `manage` (or `submit`/`act` for future modules). Actions for timesheets, approvals and reports are reserved until those modules are built.
+- **`PolicyAssignment.subject_id` is `CharField(64)`**, not UUID, to store workspace role values (`20`/`15`/`5`) alongside user/department/team UUIDs. `effect` is DB-constrained to `"deny"`.
+- **Conditions are stored/evaluated** (scalar equality or list IN against the request context) but the wired department/team/milestone endpoints do not yet pass extra context keys; they take effect when later modules supply them.
+- **Admin UI** is `/:workspaceSlug/access-control` (route + sidebar seams), admin-only, with rules/assignments dialogs; RBAC admin endpoints are not policy-hooked so an admin cannot lock themselves out of managing rules.

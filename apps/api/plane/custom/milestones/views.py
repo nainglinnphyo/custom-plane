@@ -37,6 +37,7 @@ def _error(message, code=status.HTTP_400_BAD_REQUEST):
 class MilestoneViewSet(BaseViewSet):
     model = Milestone
     permission_classes = [MilestonePermission]
+    policy_resource = "milestone"
     # Per-project milestone lists are small; no pagination (see docs/05-API-SPECIFICATION.md).
 
     def get_queryset(self):
@@ -85,6 +86,7 @@ class MilestoneViewSet(BaseViewSet):
 
 class _MilestoneScopedEndpoint(BaseAPIView):
     permission_classes = [MilestonePermission]
+    policy_resource = "milestone"
 
     def _get_milestone(self, slug, project_id, pk):
         return Milestone.objects.filter(pk=pk, workspace__slug=slug, project_id=project_id).first()
