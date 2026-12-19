@@ -44,9 +44,9 @@ Restrict-only policy layer confirmed sufficient (R2 resolved). App `custom_rbac`
 
 Models, derived status task, timeline read endpoint, Gantt marker spike. Needs Vitest set-up for `apps/web` for frontend tests.
 
-### PR — Approval engine (Module 6)
+### PR 5 — Approval engine (Module 6): implemented (branch `feat/pr5-approval-engine`, stacked on PR 4)
 
-Generic engine, state machine, adapters registry, inbox UI, expiry task.
+App `custom_approvals` with `ApprovalFlow`/`ApprovalRequest`/`ApprovalStep`/`ApprovalAction`, sequential steps, `user`/`project_lead`/`role`/`department_head` rules, submit/approve/reject/cancel/expire state machine, adapter registry, core notification rows, hourly expiry beat task, API under `/api/custom/workspaces/<slug>/approvals/` (`flows/`, `inbox/`, `requests/`, actions; aliases), `ApprovalPermission` RBAC hook (`approval` resource). Frontend `/:workspaceSlug/approvals` inbox/requests/flows page + sidebar item, i18n namespace `approvals` (77 keys, 22 locales), 67 new backend tests + 7 Vitest helper tests. Details in 07, 03 §16, 04 §6, 05 §3, DECISIONS D11.
 
 ### PR — Timesheet & timer (Module 5)
 

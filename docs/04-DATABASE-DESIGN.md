@@ -61,6 +61,13 @@ Reuse: `Issue.start_date/target_date` (DateField), `IssueRelation` types (`block
 
 Uses `django.contrib.contenttypes` (already installed) for the generic subject reference.
 
+**Implemented in PR 5** (app `custom_approvals`; tables `custom_approval_flows`, `custom_approval_requests`, `custom_approval_steps`, `custom_approval_actions`; migration `0001_initial`, depends on `custom_company.0001_initial` for department-head steps). Differences from the first design:
+
+- `ApprovalFlow` adds `allow_self_approval` (default false), `expiry_hours` (1–8760, default 168); unique active name per workspace case-insensitively in the service layer (partial DB constraint on `(workspace, name)` where `deleted_at IS NULL`).
+- `ApprovalRequest` stores the snapshotted `subject_type`, generic `subject_content_type` + `subject_id` (UUID), optional `project` (SET_NULL), `requested_by`, `status`, `current_step` (CHECK `>= 1`), `expires_at`, `completed_at`, and `context` JSON. Partial unique constraint: one `pending` request per `(workspace, subject_content_type, subject_id)` where not soft-deleted. Indexes on `(workspace, status)`, `expires_at`, `(requested_by, status)`. `flow` is `PROTECT` (unused flows soft-delete; flows with requests cannot be deleted).
+- `ApprovalStep` supports three mutually exclusive assignee targets enforced by a check constraint: `approver` (specific user / resolved project lead), `approver_role` (20/15/5), or `approver_department` (FK `custom_company.Department`, SET_NULL). Unique `(request, order)` where not soft-deleted. Stores `acted_at`/`acted_by`.
+- `ApprovalAction` adds `is_override` (admin override when the actor was not a step candidate); `step` is nullable/SET_NULL and `actor` nullable/SET_NULL; ordered by `(created_at, id)` with an index on `(request, created_at)`.
+
 ## 7. Deferred modules (7–15) — placeholders only
 
 Tables listed in `03-SYSTEM-ARCHITECTURE.md` §4. Not designed in detail until re-plan (D5).

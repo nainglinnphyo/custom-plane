@@ -4,6 +4,8 @@
 # A merge conflict here means another PR added a migration to the same app first:
 # merge preview, delete your migration, and run makemigrations again.
 
+custom_approvals: 0001_initial
+
 custom_company: 0001_initial
 
 custom_milestones: 0001_initial

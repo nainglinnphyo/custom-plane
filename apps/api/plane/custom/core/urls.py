@@ -25,6 +25,8 @@ urlpatterns = [
     path("", include("plane.custom.teams.urls")),
     # Custom RBAC (restrict-only policy layer)
     path("", include("plane.custom.rbac.urls")),
+    # Approval engine
+    path("", include("plane.custom.approvals.urls")),
 ]
 
 # Module URL includes (uncomment as modules are implemented)

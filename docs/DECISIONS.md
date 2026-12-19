@@ -232,3 +232,19 @@ deployments/kubernetes/custom/
 - **`PolicyAssignment.subject_id` is `CharField(64)`**, not UUID, to store workspace role values (`20`/`15`/`5`) alongside user/department/team UUIDs. `effect` is DB-constrained to `"deny"`.
 - **Conditions are stored/evaluated** (scalar equality or list IN against the request context) but the wired department/team/milestone endpoints do not yet pass extra context keys; they take effect when later modules supply them.
 - **Admin UI** is `/:workspaceSlug/access-control` (route + sidebar seams), admin-only, with rules/assignments dialogs; RBAC admin endpoints are not policy-hooked so an admin cannot lock themselves out of managing rules.
+
+---
+
+## D11 — Approval engine implementation details (PR 5, 2026-12-19)
+
+**Implementation choices made in PR 5** (details in `07-APPROVAL-WORKFLOW.md`, `03` §16, `04` §6):
+
+- **Sequential steps only.** Parallel approval groups are not supported; a flow routes steps one after another, max 20 steps.
+- **Self-approval is blocked by default** (`ApprovalFlow.allow_self_approval=False`) and applies to admins and requesters too; a flow can opt in. Workspace admins may override any active step when they are not the requester; the override is logged as `ApprovalAction.is_override=True`. Requester self-approval still requires the flow opt-in.
+- **Approver rules:** `user` (active workspace member), `project_lead` (resolved from `Project.project_lead`, requires a request project), `role` (workspace role 20/15/5, any active member with that role may act), `department_head` (optional department; otherwise the requester's first department by name at submission; any department lead may act). Group steps require at least one eligible candidate excluding the requester unless self-approval is allowed. Step assignee targets are mutually exclusive by check constraint.
+- **Submission/resubmission:** subject modules call `services.submit_request`; one pending request per subject is enforced by a partial unique constraint with a 409-style 400 message on duplicates. Resubmission after reject/cancel/expiry creates a **new** request (terminal requests are not reopened).
+- **Terminal transitions and adapters:** submit calls `lock_subject` + `on_submit`; final approval calls `on_approved`; reject/cancel/expire call `unlock_subject` then `on_rejected`/`on_cancelled`/`on_expired`. Hooks run in the same transaction as the state change, so hook failure rolls the transition back. Added `on_cancelled` and `on_expired` to the adapter contract beyond the original `on_submit/on_approved/on_rejected/lock_subject`.
+- **Notifications:** core `Notification` rows with `entity_name="custom_approval_request"`, `entity_identifier=request.pk`, senders `in_app:custom_approvals:requested` (step activation) and `in_app:custom_approvals:completed` (approved/rejected/cancelled/expired); actor and disallowed-self recipients are skipped. No email/notification-center integration yet.
+- **Expiry:** hourly Celery beat entry `custom-approvals-expire-stale-requests` registered in `CustomApprovalsConfig.ready()`; task `plane.custom.approvals.tasks.expire_stale_requests`; no escalation reminders or delegation.
+- **RBAC hook:** all approval endpoints use `ApprovalPermission` (`policy_resource="approval"`) requiring active ADMIN/MEMBER and passing through `policy_permits()` (`custom.approval.view` for reads, `custom.approval.act` for writes/actions); flow CRUD additionally requires workspace ADMIN. Flow deletion is refused while requests exist (soft-delete only).
+- **UI/i18n:** page `/:workspaceSlug/approvals` (Inbox / All requests / Flows for admins), sidebar item for ADMIN/MEMBER; namespace `approvals` (77 keys) in 22 locales, non-English machine-authored.

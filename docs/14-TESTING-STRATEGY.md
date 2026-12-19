@@ -31,3 +31,11 @@ Note `--nomigrations`: tests build the schema from models, so **migration correc
 ## 4. Baseline not yet established
 
 The full upstream backend suite was **not run** in this pass (long-running; needs the test stack). Run it once on the clean `v1.5.0` + PR 1 baseline and record the result before PR 2 so later failures can be attributed.
+
+## 5. Custom test status
+
+- **PR 5 approvals** (`plane/tests/unit/custom/approvals/test_engine.py`, `plane/tests/contract/custom/approvals/test_approvals_api.py`): 67 collected tests — submit creation/adapter hooks, every rule type and validation, self-approval and group-candidate checks, multi-step advance, illegal transitions, double-approve rejection, admin override flag, cancel/expiry, duplicate pending subject, adapter rollback, notification recipients, beat schedule, visibility/inbox, flow CRUD/validation/isolation, actions and cancel via API, RBAC deny enforcement. Frontend: Vitest helper tests in `apps/web/components/approvals/helpers.test.ts`; component tests are not set up.
+- **PR 4 RBAC**: 58 collected tests (policy matrix, service validation, admin-only contract, endpoint enforcement) + RBAC helper Vitest tests.
+- **PR 3 departments/teams**: unit service tests + contract permission/CRUD/isolation tests + organization helper Vitest tests.
+- **PR 2 milestones**: unit service tests + contract timeline/milestone tests + milestone helper Vitest tests.
+- The full upstream suite is still not run for these PRs; the custom suite (`pytest plane/tests/unit/custom plane/tests/contract/custom`) passed (222 tests at PR 5).
