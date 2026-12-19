@@ -14,6 +14,7 @@ import {
   InboxOutline,
   MultipleStickyOutline,
   ProjectsOutline,
+  ShieldOutline,
   ViewsOutline,
   YourWorkOutline,
 } from "@makeplane/propel/icons";
@@ -43,5 +44,7 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <MultipleStickyOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "organization":
       return <BuildingOutline className={cn("size-4 flex-shrink-0", className)} />;
+    case "access_control":
+      return <ShieldOutline className={cn("size-4 flex-shrink-0", className)} />;
   }
 };

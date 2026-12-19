@@ -36,9 +36,9 @@ Apps `custom_company` + `custom_teams`, migrations, services, permissions (`plan
 
 Models `Department, DepartmentMember, CustomTeam, TeamMember` (the Company/CompanyWorkspace models were dropped, D9); CRUD APIs; admin UI via route/sidebar seams; Open Q1 (Team) resolved first. Tests: unit + contract + soft-delete cascade.
 
-### PR — Custom RBAC (Module 3)
+### PR 4 — Custom RBAC (Module 3): implemented (branch `feat/pr4-custom-rbac`, stacked on PR 3)
 
-`PolicyRule/PolicyAssignment`, `PolicyLayer`, check endpoint, settings UI. Blocked on the restrict-only decision (R2) and on departments/teams for subject types.
+Restrict-only policy layer confirmed sufficient (R2 resolved). App `custom_rbac` with `PolicyRule`/`PolicyAssignment`, closed action vocabulary, `PolicyLayer` (deny only), admin API under `/api/custom/workspaces/<slug>/rbac/` (`rules/`, `assignments/`, `check/`, `meta/`), hooks in `WorkspaceDirectoryPermission` (departments/teams) and `MilestonePermission`. No cache in this PR (single indexed fast-path query; caching deferred). Frontend `/:workspaceSlug/access-control` admin page + sidebar item, i18n namespace `rbac` (34 keys, 22 locales), 58 new backend tests + 7 Vitest helper tests. Details in 06, 03 §15, 04 §3, 05 §3.
 
 ### (Superseded by PR 2 above) Milestones & timeline (Module 4)
 
