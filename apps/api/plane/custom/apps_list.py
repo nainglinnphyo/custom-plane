@@ -13,4 +13,5 @@ CUSTOM_INSTALLED_APPS = [
     "plane.custom.milestones",
     "plane.custom.company",
     "plane.custom.teams",
+    "plane.custom.rbac",
 ]

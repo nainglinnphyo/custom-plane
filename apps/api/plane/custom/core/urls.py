@@ -23,6 +23,8 @@ urlpatterns = [
     # Departments and teams
     path("", include("plane.custom.company.urls")),
     path("", include("plane.custom.teams.urls")),
+    # Custom RBAC (restrict-only policy layer)
+    path("", include("plane.custom.rbac.urls")),
 ]
 
 # Module URL includes (uncomment as modules are implemented)

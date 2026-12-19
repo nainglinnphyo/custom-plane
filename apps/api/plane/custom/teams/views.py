@@ -20,6 +20,8 @@ def _team_queryset(slug):
 
 
 class TeamListEndpoint(_WorkspaceScopedEndpoint):
+    policy_resource = "team"
+
     def get(self, request, slug):
         return Response(TeamSerializer(_team_queryset(slug), many=True).data)
 
@@ -32,6 +34,8 @@ class TeamListEndpoint(_WorkspaceScopedEndpoint):
 
 
 class TeamDetailEndpoint(_WorkspaceScopedEndpoint):
+    policy_resource = "team"
+
     def get(self, request, slug, pk):
         team = _team_queryset(slug).filter(pk=pk).first()
         if team is None:
@@ -58,6 +62,8 @@ class TeamDetailEndpoint(_WorkspaceScopedEndpoint):
 
 
 class TeamMemberEndpoint(_WorkspaceScopedEndpoint):
+    policy_resource = "team"
+
     def _team(self, slug, pk):
         return CustomTeam.objects.filter(pk=pk, workspace__slug=slug).select_related("workspace").first()
 
