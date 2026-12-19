@@ -19,4 +19,11 @@ export const CUSTOM_WORKSPACE_SIDEBAR_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarN
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
     highlight: (pathname: string, url: string) => pathname.includes(url),
   },
+  {
+    key: "access_control",
+    labelTranslationKey: "rbac.nav_label",
+    href: `/access-control/`,
+    access: [EUserWorkspaceRoles.ADMIN],
+    highlight: (pathname: string, url: string) => pathname.includes(url),
+  },
 ];
