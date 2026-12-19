@@ -21,6 +21,10 @@ export const extendedRoutes: RouteConfigEntry[] = [
         layout("./(all)/[workspaceSlug]/(projects)/access-control/layout.tsx", [
           route(":workspaceSlug/access-control", "./(all)/[workspaceSlug]/(projects)/access-control/page.tsx"),
         ]),
+        // Approval engine (inbox, requests, flows)
+        layout("./(all)/[workspaceSlug]/(projects)/approvals/layout.tsx", [
+          route(":workspaceSlug/approvals", "./(all)/[workspaceSlug]/(projects)/approvals/page.tsx"),
+        ]),
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/layout.tsx", [
           // Milestones
           layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/milestones/layout.tsx", [
